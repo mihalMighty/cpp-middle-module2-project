@@ -7,10 +7,10 @@
 namespace stdx {
 
 // замените болванку функции scan на рабочую версию
-/*template <typename... Ts>
+template <typename... Ts>
 std::expected<details::scan_result<Ts...>, details::scan_error> scan(std::string_view input, std::string_view format) {
-    return std::unexpected(details::scan_error{"Dumb implementation"});
-}*/
+    return std::unexpected(details::scan_error{"Type not supported"});
+}
 
 // Концепт разрешенных типов
 template <typename T>
@@ -23,8 +23,7 @@ concept base_allowed_type =
 
 template <typename T>
 concept allowed_scan_type =
-    (base_allowed_type<T> || ((std::is_const_v<T> || std::is_volatile_v<T>) &&
-                              base_allowed_type<std::remove_const_t<std::remove_volatile_t<T>>>));
+    (base_allowed_type<T> || ((std::is_const_v<T> || std::is_volatile_v<T>) && base_allowed_type<std::remove_cv_t<T>>));
 
 // Функция разбора
 template <allowed_scan_type... Ts>
@@ -53,14 +52,8 @@ auto scan(std::string_view format, std::string_view data)
     std::optional<scan_error> first_error;
 
     [&]<std::size_t... I>(std::index_sequence<I...>) {
-        ((void)(
-            [&]() {
-                // До первой найденной ошибки
-                if (!first_error && !std::get<I>(parsed_results)) {
-                    first_error.emplace(std::get<I>(parsed_results).error());
-                }
-            }(),... // fold expression для лямбды через ','
-        ));
+        ((!std::get<I>(parsed_results) ? (first_error.emplace(std::get<I>(parsed_results).error()), true) : false) ||
+         ...);
     }(std::index_sequence_for<Ts...>());
 
     // Вернуть первую найденную ошибку
