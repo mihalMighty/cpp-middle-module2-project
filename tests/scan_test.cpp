@@ -63,14 +63,30 @@ TEST(ScanTest, TestIntCVSuccess) {
 
 //  Тест неуспеха для int
 TEST(ScanTest, TestIntFailure) {
+    {
+        auto res = stdx::scan<int *>("{%d}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
 
-    // Ошибки компиляции для ссылок и указателей
-    // auto res = stdx::scan<int*>("{%d}", "-12");
-    // auto res = stdx::scan<const int*>("{%d}", "-12");
-    // auto res = stdx::scan<int&>("{%d}", "-12");
-    // auto res = stdx::scan<const int&>("{%d}", "-12");
+    {
+        auto res = stdx::scan<const int *>("{%d}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
 
-    // Ошибки времени выполнения
+    {
+        auto res = stdx::scan<int &>("{%d}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
+    {
+        auto res = stdx::scan<const int &>("{%d}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
     {
         auto res = stdx::scan<float>("{%d}", "123");
         ASSERT_FALSE(res);
@@ -79,11 +95,11 @@ TEST(ScanTest, TestIntFailure) {
 
     auto res = stdx::scan<int8_t>("{%d}", "");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Empty int");
+    ASSERT_TRUE(res.error().message == "Empty string for number");
 
     res = stdx::scan<int8_t>("{%d}", "abc");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Invalid digit");
+    ASSERT_TRUE(res.error().message == "abc is not a number");
 }
 
 //  Тест успеха для unsigned
@@ -137,13 +153,30 @@ TEST(ScanTest, TestUnsignedCVSuccess) {
 
 //  Тест неуспеха для unsigned
 TEST(ScanTest, TestUnsignedFailure) {
-    // Ошибки компиляции для ссылок и указателей
-    // auto res = stdx::scan<unsigned*>("{%u}", "-12");
-    // auto res = stdx::scan<const unsigned*>("{%u}", "-12");
-    // auto res = stdx::scan<unsigned&>("{%u}", "-12");
-    // auto res = stdx::scan<const unsigned&>("{%u}", "-12");
+    {
+        auto res = stdx::scan<unsigned *>("{%u}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
 
-    // Ошибки времени выполнения
+    {
+        auto res = stdx::scan<const unsigned *>("{%u}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
+    {
+        auto res = stdx::scan<unsigned &>("{%u}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
+    {
+        auto res = stdx::scan<const unsigned &>("{%u}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
     {
         auto res = stdx::scan<float>("{%u}", "123");
         ASSERT_FALSE(res);
@@ -152,7 +185,7 @@ TEST(ScanTest, TestUnsignedFailure) {
 
     auto res = stdx::scan<uint8_t>("{%u}", "");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Empty unsigned");
+    ASSERT_TRUE(res.error().message == "Empty string for number");
 
     res = stdx::scan<uint8_t>("{%u}", "-1");
     ASSERT_FALSE(res);
@@ -160,7 +193,7 @@ TEST(ScanTest, TestUnsignedFailure) {
 
     res = stdx::scan<uint8_t>("{%u}", "abc");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Invalid digit");
+    ASSERT_TRUE(res.error().message == "abc is not a number");
 }
 
 // Тест успеха для ЧПТ
@@ -176,7 +209,7 @@ TEST(ScanTest, TestFloatSuccess) {
     ASSERT_TRUE(ff == (float)1.2);
     success = std::is_same_v<decltype(dd), double>;
     ASSERT_TRUE(success);
-    ASSERT_TRUE(dd == -34.567);
+    ASSERT_DOUBLE_EQ(dd, -34.567);
 }
 
 TEST(ScanTest, TestFloatCVSuccess) {
@@ -191,18 +224,35 @@ TEST(ScanTest, TestFloatCVSuccess) {
     ASSERT_TRUE(ff == (float)1.2);
     success = std::is_same_v<decltype(dd), volatile double>;
     ASSERT_TRUE(success);
-    ASSERT_TRUE(dd == -34.567);
+    ASSERT_DOUBLE_EQ(dd, -34.567);
 }
 
 // Тест неуспеха для ЧПТ
 TEST(ScanTest, TestFloatFailure) {
-    // Ошибки компиляции для ссылок и указателей
-    // auto res = stdx::scan<float *>("{%f}", "-12");
-    // auto res = stdx::scan<const float*>("{%f}", "-12");
-    // auto res = stdx::scan<float&>("{%f}", "-12");
-    // auto res = stdx::scan<const float&>("{%f}", "-12");
+    {
+        auto res = stdx::scan<float *>("{%f}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
 
-    // Ошибки времени выполнения
+    {
+        auto res = stdx::scan<const float *>("{%f}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
+    {
+        auto res = stdx::scan<float &>("{%f}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
+    {
+        auto res = stdx::scan<const float &>("{%f}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
     {
         auto res = stdx::scan<int>("{%f}", "123");
         ASSERT_FALSE(res);
@@ -211,27 +261,27 @@ TEST(ScanTest, TestFloatFailure) {
 
     auto res = stdx::scan<float>("{%f}", "");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Empty float");
+    ASSERT_TRUE(res.error().message == "Empty string for number");
 
     res = stdx::scan<float>("{%f}", "abc");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Invalid digits in float");
+    ASSERT_TRUE(res.error().message == "abc is not a number");
 
     res = stdx::scan<float>("{%f}", "abc123");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Invalid digits in float");
+    ASSERT_TRUE(res.error().message == "abc123 is not a number");
 
     res = stdx::scan<float>("{%f}", "123abc");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Invalid digits in float");
+    ASSERT_TRUE(res.error().message == "Wrong number format");
 
     res = stdx::scan<float>("{%f}", "inf");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Float value is inf");
+    ASSERT_TRUE(res.error().message == "Floating number is inf");
 
     res = stdx::scan<float>("{%f}", "nan");
     ASSERT_FALSE(res);
-    ASSERT_TRUE(res.error().message == "Float value is nan");
+    ASSERT_TRUE(res.error().message == "Floating number is nan");
 }
 
 // Тест успеха для строк
@@ -268,13 +318,30 @@ TEST(ScanTest, TestStringCVSuccess) {
 
 // Тест неуспеха для строк
 TEST(ScanTest, TestStringFailure) {
-    // Ошибки компиляции для ссылок и указателей
-    // auto res = stdx::scan<std::string*>("{%s}", "-12");
-    // auto res = stdx::scan<const std::string*>("{%s}", "-12");
-    // auto res = stdx::scan<std::string&>("{%s}", "-12");
-    // auto res = stdx::scan<const std::string&>("{%s}", "-12");
+    {
+        auto res = stdx::scan<std::string *>("{%s}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
 
-    // Ошибки времени выполнения
+    {
+        auto res = stdx::scan<const std::string *>("{%s}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
+    {
+        auto res = stdx::scan<std::string &>("{%s}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
+    {
+        auto res = stdx::scan<const std::string &>("{%s}", "-12");
+        ASSERT_FALSE(res);
+        ASSERT_TRUE(res.error().message == "Type not supported");
+    }
+
     {
         auto res = stdx::scan<int>("{%s}", "123");
         ASSERT_FALSE(res);
@@ -321,6 +388,6 @@ TEST(ScanTest, TestunknownSpecifier) {
     {  // Меньшее число плейсхолдеров
         auto res = stdx::scan<int>("{%d}", "-12 34");
         ASSERT_FALSE(res);
-        ASSERT_TRUE(res.error().message == "Invalid digit");
+        ASSERT_TRUE(res.error().message == "Wrong number format");
     }
 }
